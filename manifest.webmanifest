@@ -1,0 +1,23 @@
+{
+  "name": "Budget Ferrarese",
+  "short_name": "Budget",
+  "description": "Spese di famiglia collegate al foglio del budget",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF2F1",
+  "theme_color": "#18243A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuova spesa", "url": "./", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Riassunto", "url": "./?vista=riass", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Movimenti", "url": "./?vista=mov", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

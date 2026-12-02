@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget</title>
+<meta name="theme-color" content="#18243A">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+</head>
+<body>
+
+<section id="v-attiva" class="vista" aria-label="Attivazione">
+  <div class="wrap"><div class="attiva-box">
+    <span class="ico-grande"><i data-lucide="key-round" class="ico" aria-hidden="true"></i></span>
+    <h1>Attiva l’app</h1>
+    <p>Apri sul telefono il <strong>link di attivazione</strong> che ti ha mandato Silvio. Va fatto una volta sola.</p>
+  </div></div>
+</section>
+
+
+<!-- SPESA -->
+<section id="v-spesa" class="vista attiva" aria-label="Spesa">
+  <div class="wrap">
+    <div class="testa"><h1 id="titolo-spesa">Nuova spesa</h1><span class="sub" id="chi-spesa"></span><button type="button" class="installa" id="btn-installa" hidden><i data-lucide="download" class="ico" aria-hidden="true"></i>Installa</button></div>
+    <div class="stato" id="stato" hidden><i data-lucide="cloud-off" class="ico" aria-hidden="true"></i><span id="stato-t"></span></div>
+    <form id="modulo" novalidate>
+      <label class="importo" for="f-importo"><span aria-hidden="true">€</span>
+        <input id="f-importo" class="num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importo in euro"></label>
+
+      <label class="campo" for="f-desc"><i data-lucide="store" class="ico" aria-hidden="true"></i>
+        <input id="f-desc" list="lista-sugg" autocomplete="off" maxlength="60" placeholder="Dove? (es. Emisfero)" aria-label="Descrizione della spesa"></label>
+      <datalist id="lista-sugg"></datalist>
+      <div class="suggerita" id="suggerita" aria-live="polite"></div>
+
+      <div class="metodi" role="group" aria-label="Pagata con">
+        <button type="button" class="met" data-m="ING principale"><i data-lucide="credit-card" class="ico" aria-hidden="true"></i><span class="n">Bancomat</span><span class="s">da controllare</span></button>
+        <button type="button" class="met" data-m="Contanti"><i data-lucide="banknote" class="ico" aria-hidden="true"></i><span class="n">Contanti</span><span class="s">niente estratto</span></button>
+        <button type="button" class="met" data-m="Carta di credito"><i data-lucide="calendar-clock" class="ico" aria-hidden="true"></i><span class="n">Carta credito</span><span class="s">mese prossimo</span></button>
+      </div>
+
+      <div class="giorni" role="group" aria-label="Data">
+        <button type="button" id="g-oggi">Oggi</button>
+        <button type="button" id="g-ieri">Ieri</button>
+        <label id="g-altra" for="f-data"><i data-lucide="calendar" class="ico" aria-hidden="true"></i><span id="g-altra-t">Altra data</span><input type="date" id="f-data"></label>
+      </div>
+
+      <div class="titolo-sez">Categoria</div>
+      <div class="griglia" id="cat-var"></div>
+      <div class="griglia" id="cat-altre" hidden></div>
+      <button type="button" class="altre" id="btn-altre"><i data-lucide="chevron-down" class="ico" aria-hidden="true"></i><span id="btn-altre-t">Spese fisse e utenze</span></button>
+
+      <div class="errore" id="errore" role="alert"></div>
+      <button type="submit" class="salva" id="btn-salva"><i data-lucide="check" class="ico" aria-hidden="true"></i><span id="btn-salva-t">Salva</span></button>
+      <button type="button" class="elimina" id="btn-elimina" hidden>Elimina spesa</button>
+      <button type="button" class="annulla-mod" id="btn-annulla-mod" hidden>Annulla modifica</button>
+    </form>
+  </div>
+</section>
+
+<!-- RIASSUNTO -->
+<section id="v-riass" class="vista" aria-label="Riassunto">
+  <div class="wrap">
+    <div class="testa"><h1 id="mese">Riassunto</h1><span class="sub" id="chi"></span></div>
+    <div class="hero" id="hero">
+      <div class="hero-row">
+        <svg class="anello" viewBox="0 0 120 120" aria-hidden="true"><circle class="fondo" cx="60" cy="60" r="52"></circle><circle class="valore" id="anello-v" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle></svg>
+        <div>
+          <div class="et"><i data-lucide="wallet" class="ico" aria-hidden="true"></i>Ti restano</div>
+          <div class="grande num" id="resta">–</div>
+          <div class="sotto num"><span id="spesi"></span><span id="giorni"></span></div>
+        </div>
+      </div>
+    </div>
+    <button class="avviso ok" id="avviso" type="button" aria-expanded="false"><span id="avviso-ic"><i data-lucide="check-circle" class="ico" aria-hidden="true"></i></span><span id="avviso-t">Caricamento…</span></button>
+    <div id="lista-df" hidden></div>
+    <div id="controlli"></div>
+    <div class="impegno num" id="impegno" hidden><i data-lucide="calendar-clock" class="ico" aria-hidden="true"></i><span id="impegno-t"></span></div>
+    <div class="sicurezza" id="sicurezza" hidden><i data-lucide="shield-alert" class="ico" aria-hidden="true"></i><span id="sicurezza-t"></span></div>
+    <div class="titolo-sez">Categorie</div>
+    <div class="scheda" id="lista-cat"></div>
+    <button type="button" class="disattiva" id="btn-disattiva"><i data-lucide="log-out" class="ico" aria-hidden="true"></i>Disattiva l’app su questo telefono</button>
+  </div>
+</section>
+
+<!-- MOVIMENTI -->
+<section id="v-mov" class="vista" aria-label="Movimenti">
+  <div class="wrap">
+    <div class="testa"><h1>Movimenti</h1><span class="sub">Tocca per modificare</span></div>
+    <div class="legenda"><span><i class="dot ok"></i>confermata</span><span><i class="dot dub"></i>dubbia</span><span><i class="dot no"></i>non trovata</span><span><i class="dot attesa"></i>in attesa estratto</span></div>
+    <div id="lista-mov"></div>
+  </div>
+</section>
+
+<nav class="basso" aria-label="Navigazione">
+  <div class="in">
+    <button type="button" data-v="spesa" aria-current="page"><i data-lucide="plus-circle" class="ico" aria-hidden="true"></i>Spesa</button>
+    <button type="button" data-v="riass"><span class="badge num" id="badge"></span><i data-lucide="pie-chart" class="ico" aria-hidden="true"></i>Riassunto</button>
+    <button type="button" data-v="mov"><i data-lucide="list" class="ico" aria-hidden="true"></i>Movimenti</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button type="button" id="toast-undo" hidden>Annulla</button></div>
+<div class="fatto" id="fatto" aria-hidden="true"><div class="fatto-c"><i data-lucide="check" aria-hidden="true"></i></div></div>
+<div class="carica" id="carica">Un attimo…</div>
+
+<script src="app.js"></script>
+</body>
+</html>
