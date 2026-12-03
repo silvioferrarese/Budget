@@ -202,6 +202,7 @@
 
   $('modulo').addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if ($('btn-salva').disabled) return;   // evita il doppio invio con due tocchi rapidi
     var imp = leggiImporto($('f-importo').value);
     if (!(imp > 0)) { $('errore').textContent = 'Scrivi l’importo.'; $('f-importo').focus(); return; }
     if (!cat) { $('errore').textContent = 'Scegli una categoria.'; return; }
@@ -318,6 +319,20 @@
     disegnaCategorie();
   }
 
+  /* ----- Caricamento dati con errore ben visibile ----- */
+  function caricaDati() {
+    $('errore-carico').hidden = true;
+    if (!D) carica(true);
+    chiama('dati').then(function (r) { carica(false); disegna(r.dati); svuotaCoda(); })
+      .catch(function (e) {
+        carica(false); mostraStato();
+        if (!chiave()) return;
+        $('errore-carico-t').textContent = (D ? 'Dati non aggiornati: ' : 'Non riesco a leggere il foglio: ') + e.message;
+        $('errore-carico').hidden = false;
+      });
+  }
+  $('btn-riprova').addEventListener('click', caricaDati);
+
   /* ----- Avvio ----- */
   $('btn-disattiva').addEventListener('click', function () {
     if (confirm('Disattivare l’app su questo telefono? Per riattivarla servirà di nuovo il link di attivazione.')) disattiva(false);
@@ -331,9 +346,7 @@
     try { var cache = JSON.parse(localStorage.getItem(K_DATI) || 'null'); if (cache) disegna(cache); } catch (e) {}
     mostraStato();
     if (navigator.onLine) {
-      if (!D) carica(true);
-      chiama('dati').then(function (r) { carica(false); disegna(r.dati); svuotaCoda(); })
-        .catch(function (e) { carica(false); if (e.server) { $('errore').textContent = e.message; } else mostraStato(); });
+      caricaDati();
     }
     setTimeout(function () { $('f-importo').focus(); }, 300);
   }

@@ -30,6 +30,7 @@
     <div class="testa"><h1 id="titolo-spesa">Nuova spesa</h1><span class="sub" id="chi-spesa"></span><button type="button" class="installa" id="btn-installa" hidden><i data-lucide="download" class="ico" aria-hidden="true"></i>Installa</button></div>
     <div class="stato" id="stato" hidden><i data-lucide="cloud-off" class="ico" aria-hidden="true"></i><span id="stato-t"></span></div>
     <form id="modulo" novalidate>
+      <div class="errore-carico" id="errore-carico" hidden><span id="errore-carico-t"></span><br><button type="button" id="btn-riprova">Riprova</button></div>
       <label class="importo" for="f-importo"><span aria-hidden="true">€</span>
         <input id="f-importo" class="num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importo in euro"></label>
 

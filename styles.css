@@ -1,7 +1,7 @@
 @font-face { font-family: 'Manrope'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('manrope.woff2') format('woff2'); }
 
-  :root { --ink:#18243A; --ink-2:#4A5568; --mist:#EEF2F1; --line:#DDE3E1; --card:#FFFFFF; --accent:#0F8075; --accent-soft:#DDF0EC; --warn:#9A5B00; --warn-soft:#FFF3DC; --over:#B42318; --over-soft:#FDECEA; --track:#E8EDEB; --veil:rgba(238,242,241,.7); --nav:#FFFFFF; --hero-a:#18243A; --hero-b:#1F3550; --ok:#2E9D6B; --dub:#D99A00; --no:#E0457B; }
-  @media (prefers-color-scheme: dark) { :root { --ink:#E7ECF3; --ink-2:#A9B4C4; --mist:#0E1524; --line:#25304A; --card:#172036; --accent:#2BB3A3; --accent-soft:#123630; --warn:#F5B85A; --warn-soft:#3A2C12; --over:#FF8A7A; --over-soft:#3B1D1F; --track:#25304A; --veil:rgba(14,21,36,.7); --nav:#131B2E; --hero-a:#1F3550; --hero-b:#2A4468; } }
+  :root { --ink:#18243A; --ink-2:#4A5568; --mist:#EEF2F1; --line:#DDE3E1; --card:#FFFFFF; --accent:#0F8075; --accent-soft:#DDF0EC; --warn:#9A5B00; --warn-soft:#FFF3DC; --over:#B42318; --over-soft:#FDECEA; --track:#E8EDEB; --veil:rgba(238,242,241,.7); --nav:#FFFFFF; --hero-a:#18243A; --hero-b:#1F3550; --ok:#2E9D6B; --dub:#D99A00; --no:#E0457B; --sel-bg:#18243A; --sel-fg:#FFFFFF; --toast-bg:#18243A; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#E7ECF3; --ink-2:#A9B4C4; --mist:#0E1524; --line:#25304A; --card:#172036; --accent:#2BB3A3; --accent-soft:#123630; --warn:#F5B85A; --warn-soft:#3A2C12; --over:#FF8A7A; --over-soft:#3B1D1F; --track:#25304A; --veil:rgba(14,21,36,.7); --nav:#131B2E; --hero-a:#1F3550; --hero-b:#2A4468; --sel-bg:#2BB3A3; --sel-fg:#0E1524; --toast-bg:#2A4468; } }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--mist); color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -32,11 +32,11 @@
   .met { min-height: 72px; border-radius: 16px; border: 2px solid transparent; background: var(--card); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 4px; }
   .met .n { font-weight: 800; font-size: 13px; }
   .met .s { font-size: 11px; color: var(--ink-2); }
-  .met[aria-pressed="true"] { background: var(--ink); color: #fff; }
-  .met[aria-pressed="true"] .s { color: #C7D0DE; }
+  .met[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-fg); }
+  .met[aria-pressed="true"] .s { color: var(--sel-fg); opacity: .8; }
   .giorni { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-top: 10px; }
   .giorni button, .giorni label { min-height: 46px; border-radius: 14px; border: 2px solid transparent; background: var(--card); font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .giorni button[aria-pressed="true"], .giorni label.on { background: var(--ink); color: #fff; }
+  .giorni button[aria-pressed="true"], .giorni label.on { background: var(--sel-bg); color: var(--sel-fg); }
   .giorni input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .titolo-sez { font-size: 15px; font-weight: 800; margin: 18px 4px 10px; }
   .griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -96,7 +96,7 @@
   nav.basso button { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink-2); cursor: pointer; position: relative; }
   nav.basso button[aria-current="page"] { color: var(--accent); }
   .badge { position: absolute; top: 8px; right: calc(50% - 22px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--over); color: #fff; font-size: 11px; display: none; align-items: center; justify-content: center; padding: 0 5px; }
-  .toast { position: fixed; left: 50%; bottom: calc(160px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); opacity: 0; background: var(--ink); color: #fff; padding: 12px 12px 12px 16px; border-radius: 14px; font-weight: 700; width: min(480px, calc(100% - 32px)); display: flex; align-items: center; gap: 10px; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20; }
+  .toast { position: fixed; left: 50%; bottom: calc(160px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); opacity: 0; background: var(--toast-bg); color: #fff; padding: 12px 12px 12px 16px; border-radius: 14px; font-weight: 700; width: min(480px, calc(100% - 32px)); display: flex; align-items: center; gap: 10px; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .toast span { flex-grow: 1; }
   .toast button { background: #2E3B55; color: #fff; border: none; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 800; cursor: pointer; }
@@ -144,3 +144,6 @@
   @keyframes fatto-c { 0% { transform: scale(.6); } 25% { transform: scale(1.08); } 40% { transform: scale(1); } 100% { transform: scale(1); } }
   .salva:active, .tile:active, .met:active { transform: scale(.97); }
   @media (prefers-reduced-motion: reduce) { .fatto.on, .fatto.on .fatto-c { animation: none; opacity: 0; } .anello .valore { transition: none; } }
+
+  .errore-carico { margin-top: 12px; background: var(--over-soft); color: var(--over); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; }
+  .errore-carico button { margin-top: 10px; min-height: 40px; border: none; border-radius: 12px; padding: 0 16px; background: var(--over); color: #fff; font-weight: 800; cursor: pointer; }

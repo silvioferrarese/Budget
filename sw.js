@@ -1,7 +1,7 @@
 // Service worker: tiene l'app disponibile anche senza rete.
 // Contiene SOLO i file dell'app: i dati del foglio non vengono mai messi in cache qui.
 // Quando aggiorni i file dell'app, aumenta il numero di versione qui sotto.
-const VERSIONE = 'budget-v3';
+const VERSIONE = 'budget-v4';
 const FILE = ['./', './index.html', './app.js', './icons.js', './styles.css', './manrope.woff2',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
