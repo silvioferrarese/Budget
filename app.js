@@ -164,7 +164,7 @@
       b.setAttribute('aria-pressed', cat === x.nome ? 'true' : 'false');
       b.appendChild(tondo(x.nome));
       b.appendChild(el('span', 'n', x.nome));
-      if (x.famiglia === 'Variabile' && x.budget > 0) {
+      if (x.budget > 0) {
         var r = el('span', 'r num' + (x.resta < 0 ? ' over' : ''), x.resta < 0 ? 'oltre ' + euro0.format(-x.resta) : 'restano ' + euro0.format(x.resta));
         b.appendChild(r);
       }
@@ -288,16 +288,29 @@
     });
 
     var lc = $('lista-cat'); lc.innerHTML = '';
-    d.categorie.filter(function (c) { return c.famiglia === 'Variabile' && c.budget > 0; }).forEach(function (c) {
+    function rigaCat(nome, budget, speso) {
+      var resta = budget - speso;
       var r = el('div', 'cat'), corpo = el('div', 'corpo'), riga = el('div', 'riga');
-      var col = c.resta < 0 ? 'var(--over)' : (c.speso / c.budget > 0.8 ? 'var(--warn)' : 'var(--accent)');
-      riga.appendChild(el('span', 'nome', c.nome));
-      var v = el('span', 'val num', c.resta < 0 ? '− ' + euro.format(-c.resta) : euro.format(c.resta)); v.style.color = col; riga.appendChild(v);
+      var col = resta < 0 ? 'var(--over)' : (budget > 0 && speso / budget > 0.8 ? 'var(--warn)' : 'var(--accent)');
+      riga.appendChild(el('span', 'nome', nome));
+      var v = el('span', 'val num', resta < 0 ? '\u2212 ' + euro.format(-resta) : euro.format(resta)); v.style.color = col; riga.appendChild(v);
       corpo.appendChild(riga);
-      corpo.appendChild(el('div', 'det num', c.resta < 0 ? 'oltre il budget di ' + euro0.format(c.budget) : 'restano su ' + euro0.format(c.budget)));
-      var bar = el('div', 'bar'), f = el('div'); f.style.width = Math.min(100, c.speso / c.budget * 100) + '%'; f.style.background = col; bar.appendChild(f); corpo.appendChild(bar);
-      r.appendChild(tondo(c.nome)); r.appendChild(corpo); lc.appendChild(r);
+      var det = budget <= 0 ? 'non prevista: spesi ' + euro.format(speso)
+        : (resta < 0 ? 'oltre il previsto di ' + euro.format(budget) : 'restano su ' + euro.format(budget) + ' \u00b7 spesi ' + euro.format(speso));
+      corpo.appendChild(el('div', 'det num', det));
+      var bar = el('div', 'bar'), f = el('div'); f.style.width = (budget > 0 ? Math.min(100, speso / budget * 100) : 100) + '%'; f.style.background = col; bar.appendChild(f); corpo.appendChild(bar);
+      r.appendChild(tondo(nome)); r.appendChild(corpo); lc.appendChild(r);
+    }
+    [['Variabile', 'Spese variabili'], ['Fissa', 'Spese fisse'], ['Utenze', 'Utenze']].forEach(function (gr) {
+      var el2 = d.categorie.filter(function (c) { return c.famiglia === gr[0] && (c.budget > 0 || c.speso > 0); });
+      if (!el2.length) return;
+      var b = 0, s = 0; el2.forEach(function (c) { b += c.budget; s += c.speso; });
+      var tit = el('div', 'sotto-sez num', gr[1] + ' \u00b7 restano ' + euro0.format(b - s));
+      if (b - s < 0) tit.classList.add('over');
+      lc.appendChild(tit);
+      el2.forEach(function (c) { rigaCat(c.nome, c.budget, c.speso); });
     });
+    if (d.daCategorizzare > 0) { lc.appendChild(el('div', 'sotto-sez', 'Da sistemare')); rigaCat('Da categorizzare', 0, d.daCategorizzare); }
 
     var lm = $('lista-mov'); lm.innerHTML = '';
     if (d.movimenti.length === 0) lm.appendChild(vuoto('Nessuna spesa', 'Le spese che registri compaiono qui.'));

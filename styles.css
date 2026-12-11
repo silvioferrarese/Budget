@@ -147,3 +147,7 @@
 
   .errore-carico { margin-top: 12px; background: var(--over-soft); color: var(--over); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; }
   .errore-carico button { margin-top: 10px; min-height: 40px; border: none; border-radius: 12px; padding: 0 16px; background: var(--over); color: #fff; font-weight: 800; cursor: pointer; }
+
+  .sotto-sez { font-size: 13px; font-weight: 800; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; padding: 14px 0 2px; }
+  .sotto-sez:first-child { padding-top: 2px; }
+  .sotto-sez.over { color: var(--over); }
