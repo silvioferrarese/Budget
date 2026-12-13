@@ -182,15 +182,15 @@
   $('btn-altre').addEventListener('click', function () { mostraAltre($('cat-altre').hidden); });
 
   /* ----- Modulo ----- */
-  var modo = 'spesa', voceEnt = null;
-  var VOCI_ENT = [['Stipendio', 'landmark'], ['Assegno unico', 'hand-heart'], ['Contributo contanti', 'banknote'], ['Altra entrata', 'plus-circle']];
+  var modo = 'spesa', voceEnt = null, idEnt = null;
+  var VOCI_ENT = [['Stipendio', 'landmark'], ['Assegno unico', 'hand-heart'], ['Contributo contanti', 'banknote'], ['Altra entrata', 'plus-circle'], ['13ª / 14ª', 'shield-check']];
   function disegnaVoci() {
     var g = $('voci-ent'); g.innerHTML = '';
     VOCI_ENT.forEach(function (v) {
       var b = el('button', 'tile'); b.type = 'button'; b.setAttribute('aria-pressed', voceEnt === v[0] ? 'true' : 'false');
       var t = el('span', 'tondo'); t.style.background = 'var(--accent-soft)'; t.style.color = 'var(--accent)'; t.appendChild(icona(v[1])); b.appendChild(t);
       b.appendChild(el('span', 'n', v[0]));
-      b.addEventListener('click', function () { voceEnt = v[0]; disegnaVoci(); });
+      b.addEventListener('click', function () { voceEnt = v[0]; idEnt = null; disegnaVoci(); });
       g.appendChild(b);
     });
     icone();
@@ -207,8 +207,9 @@
     if (t === 'entrata') disegnaVoci();
   }
   document.querySelectorAll('.tp').forEach(function (b) { b.addEventListener('click', function () { impostaTipo(b.dataset.t); }); });
+  $('f-importo').addEventListener('input', function () { idEnt = null; });
   function nuovo() {
-    inModifica = null; cat = null; catManuale = false; voceEnt = null;
+    inModifica = null; cat = null; catManuale = false; voceEnt = null; idEnt = null;
     $('titolo-spesa').textContent = 'Nuova spesa';
     $('f-importo').value = ''; $('f-desc').value = ''; $('suggerita').textContent = ''; $('errore').textContent = '';
     $('btn-salva-t').textContent = 'Salva'; $('btn-elimina').hidden = true; $('btn-annulla-mod').hidden = true;
@@ -235,7 +236,8 @@
       if (!voceEnt) { $('errore').textContent = 'Scegli che entrata è.'; return; }
       if (!navigator.onLine) { $('errore').textContent = 'Per registrare un’entrata serve la connessione.'; return; }
       $('btn-salva').disabled = true; $('errore').textContent = ''; carica(true);
-      chiama('entrata', { id: nuovoId(), voce: voceEnt, importo: String(imp), data: dataSel, nota: $('f-desc').value })
+      if (!idEnt) idEnt = nuovoId(); // stesso codice se si riprova dopo un errore: niente doppioni
+      chiama('entrata', { id: idEnt, voce: voceEnt, importo: String(imp), data: dataSel, nota: $('f-desc').value })
         .then(function (r) { carica(false); $('btn-salva').disabled = false; disegna(r.dati); modo = 'spesa'; nuovo(); festeggia(); toast(r.messaggio, false); })
         .catch(errore);
       return;
