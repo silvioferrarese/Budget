@@ -182,14 +182,40 @@
   $('btn-altre').addEventListener('click', function () { mostraAltre($('cat-altre').hidden); });
 
   /* ----- Modulo ----- */
+  var modo = 'spesa', voceEnt = null;
+  var VOCI_ENT = [['Stipendio', 'landmark'], ['Assegno unico', 'hand-heart'], ['Contributo contanti', 'banknote'], ['Altra entrata', 'plus-circle']];
+  function disegnaVoci() {
+    var g = $('voci-ent'); g.innerHTML = '';
+    VOCI_ENT.forEach(function (v) {
+      var b = el('button', 'tile'); b.type = 'button'; b.setAttribute('aria-pressed', voceEnt === v[0] ? 'true' : 'false');
+      var t = el('span', 'tondo'); t.style.background = 'var(--accent-soft)'; t.style.color = 'var(--accent)'; t.appendChild(icona(v[1])); b.appendChild(t);
+      b.appendChild(el('span', 'n', v[0]));
+      b.addEventListener('click', function () { voceEnt = v[0]; disegnaVoci(); });
+      g.appendChild(b);
+    });
+    icone();
+  }
+  function impostaTipo(t) {
+    if (inModifica && t === 'entrata') return;
+    modo = t;
+    document.querySelectorAll('.tp').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'); });
+    document.querySelectorAll('.solo-spesa').forEach(function (e) { e.hidden = t !== 'spesa'; });
+    if (t !== 'spesa') $('cat-altre').hidden = true;
+    $('blocco-entrata').hidden = t !== 'entrata';
+    $('titolo-spesa').textContent = t === 'entrata' ? 'Nuova entrata' : (inModifica ? 'Modifica spesa' : 'Nuova spesa');
+    $('f-desc').placeholder = t === 'entrata' ? 'Nota (facoltativa)' : 'Dove? (es. Emisfero)';
+    if (t === 'entrata') disegnaVoci();
+  }
+  document.querySelectorAll('.tp').forEach(function (b) { b.addEventListener('click', function () { impostaTipo(b.dataset.t); }); });
   function nuovo() {
-    inModifica = null; cat = null; catManuale = false;
+    inModifica = null; cat = null; catManuale = false; voceEnt = null;
     $('titolo-spesa').textContent = 'Nuova spesa';
     $('f-importo').value = ''; $('f-desc').value = ''; $('suggerita').textContent = ''; $('errore').textContent = '';
     $('btn-salva-t').textContent = 'Salva'; $('btn-elimina').hidden = true; $('btn-annulla-mod').hidden = true;
-    mostraAltre(false); impostaMetodo('ING principale'); impostaData(oggi()); disegnaCategorie();
+    mostraAltre(false); impostaMetodo('ING principale'); impostaData(oggi()); disegnaCategorie(); impostaTipo(modo);
   }
   function modifica(m) {
+    impostaTipo('spesa');
     inModifica = m.id; cat = m.categoria; catManuale = true;
     $('titolo-spesa').textContent = 'Modifica spesa';
     $('f-importo').value = String(m.importo).replace('.', ',');
@@ -205,6 +231,15 @@
     if ($('btn-salva').disabled) return;   // evita il doppio invio con due tocchi rapidi
     var imp = leggiImporto($('f-importo').value);
     if (!(imp > 0)) { $('errore').textContent = 'Scrivi l’importo.'; $('f-importo').focus(); return; }
+    if (modo === 'entrata') {
+      if (!voceEnt) { $('errore').textContent = 'Scegli che entrata è.'; return; }
+      if (!navigator.onLine) { $('errore').textContent = 'Per registrare un’entrata serve la connessione.'; return; }
+      $('btn-salva').disabled = true; $('errore').textContent = ''; carica(true);
+      chiama('entrata', { id: nuovoId(), voce: voceEnt, importo: String(imp), data: dataSel, nota: $('f-desc').value })
+        .then(function (r) { carica(false); $('btn-salva').disabled = false; disegna(r.dati); modo = 'spesa'; nuovo(); festeggia(); toast(r.messaggio, false); })
+        .catch(errore);
+      return;
+    }
     if (!cat) { $('errore').textContent = 'Scegli una categoria.'; return; }
     var s = { id: inModifica, importo: String(imp), categoria: cat, data: dataSel, metodo: met, descrizione: $('f-desc').value };
     $('btn-salva').disabled = true; $('errore').textContent = '';
@@ -239,12 +274,48 @@
   function disegna(d) {
     D = d;
     $('mese').textContent = d.mese; $('chi').textContent = 'Ciao ' + d.chi; $('chi-spesa').textContent = 'Ciao ' + d.chi;
-    var t = d.totale;
-    $('resta').textContent = euro0.format(t.resta);
-    $('hero').classList.toggle('sforato', t.resta < 0);
-    var quota = t.budget > 0 ? Math.min(1, Math.max(0, t.resta / t.budget)) : 0;
-    $('anello-v').style.strokeDashoffset = String(326.73 * (1 - quota));
-    $('spesi').textContent = 'Spesi ' + euro0.format(t.speso) + ' su ' + euro0.format(t.budget);
+    var t = d.totale, ent = d.entrate, disp = (d.disponibile === null || d.disponibile === undefined) ? null : d.disponibile;
+    if (disp !== null && ent) {
+      $('hero-et').textContent = 'Puoi ancora spendere';
+      $('resta').textContent = euro0.format(disp);
+      $('hero').classList.toggle('sforato', disp < 0);
+      var q = ent.previste > 0 ? Math.min(1, Math.max(0, disp / ent.previste)) : 0;
+      $('anello-v').style.strokeDashoffset = String(326.73 * (1 - q));
+      $('spesi').textContent = 'Entrate arrivate ' + euro0.format(ent.arrivate) + ' su ' + euro0.format(ent.previste);
+    } else {
+      $('hero-et').textContent = 'Ti restano';
+      $('resta').textContent = euro0.format(t.resta);
+      $('hero').classList.toggle('sforato', t.resta < 0);
+      var quota = t.budget > 0 ? Math.min(1, Math.max(0, t.resta / t.budget)) : 0;
+      $('anello-v').style.strokeDashoffset = String(326.73 * (1 - quota));
+      $('spesi').textContent = 'Spesi ' + euro0.format(t.speso) + ' su ' + euro0.format(t.budget);
+    }
+    var le = $('lista-ent'); le.innerHTML = '';
+    $('sez-entrate').hidden = !ent;
+    if (ent) {
+      ent.righe.forEach(function (x) {
+        if (!(x.importo > 0) && /^registrate/.test(x.origine)) return;
+        var r = el('div', 'ent'), sx = el('div', 'tx');
+        sx.appendChild(el('div', 'd1', x.voce));
+        var stima = /^stima/.test(x.origine), att = /ATTENZIONE/.test(x.origine);
+        sx.appendChild(el('div', 'd2' + (stima ? ' stima' : '') + (att ? ' att' : ''), stima ? 'stima, non ancora arrivato' : x.origine));
+        r.appendChild(sx); r.appendChild(el('div', 'im num' + (stima ? ' stima' : ''), euro.format(x.importo)));
+        le.appendChild(r);
+      });
+      (ent.registrate || []).forEach(function (x) {
+        var r = el('div', 'ent reg'), sx = el('div', 'tx');
+        sx.appendChild(el('div', 'd1', x.voce + ' · ' + euro.format(x.importo)));
+        sx.appendChild(el('div', 'd2', 'registrata il ' + x.data + ' da ' + x.chi));
+        var b = el('button', 'x'); b.type = 'button'; b.setAttribute('aria-label', 'Elimina entrata'); b.appendChild(icona('trash-2'));
+        b.addEventListener('click', function () {
+          if (!confirm('Eliminare questa entrata?')) return;
+          if (!navigator.onLine) { toast('Per eliminare serve la connessione', false); return; }
+          carica(true);
+          chiama('eliminaEntrata', { id: x.id }).then(function (rr) { carica(false); disegna(rr.dati); toast(rr.messaggio, false); }).catch(function (e) { carica(false); toast(e.message, false); });
+        });
+        r.appendChild(sx); r.appendChild(b); le.appendChild(r);
+      });
+    }
     $('giorni').textContent = d.giorniAllaFine === 0 ? 'ultimo giorno' : 'mancano ' + d.giorniAllaFine + ' giorni';
     $('impegno').hidden = !(t.impegnato > 0);
     $('impegno-t').textContent = 'Con la carta di credito hai già impegnato ' + euro.format(t.impegnato) + ' sul mese prossimo.';
@@ -288,7 +359,7 @@
     });
 
     var lc = $('lista-cat'); lc.innerHTML = '';
-    function rigaCat(nome, budget, speso) {
+    function rigaCat(nome, budget, speso, fissa) {
       var resta = budget - speso;
       var r = el('div', 'cat'), corpo = el('div', 'corpo'), riga = el('div', 'riga');
       var col = resta < 0 ? 'var(--over)' : (budget > 0 && speso / budget > 0.8 ? 'var(--warn)' : 'var(--accent)');
@@ -296,7 +367,9 @@
       var v = el('span', 'val num', resta < 0 ? '\u2212 ' + euro.format(-resta) : euro.format(resta)); v.style.color = col; riga.appendChild(v);
       corpo.appendChild(riga);
       var det = budget <= 0 ? 'non prevista: spesi ' + euro.format(speso)
-        : (resta < 0 ? 'oltre il previsto di ' + euro.format(budget) : 'restano su ' + euro.format(budget) + ' \u00b7 spesi ' + euro.format(speso));
+        : (resta < 0 ? 'oltre il previsto di ' + euro.format(budget)
+        : (fissa && speso === 0 ? 'prevista ' + euro.format(budget) + ' \u00b7 già tolta da “Puoi ancora spendere”'
+        : 'restano su ' + euro.format(budget) + ' \u00b7 spesi ' + euro.format(speso)));
       corpo.appendChild(el('div', 'det num', det));
       var bar = el('div', 'bar'), f = el('div'); f.style.width = (budget > 0 ? Math.min(100, speso / budget * 100) : 100) + '%'; f.style.background = col; bar.appendChild(f); corpo.appendChild(bar);
       r.appendChild(tondo(nome)); r.appendChild(corpo); lc.appendChild(r);
@@ -308,7 +381,7 @@
       var tit = el('div', 'sotto-sez num', gr[1] + ' \u00b7 restano ' + euro0.format(b - s));
       if (b - s < 0) tit.classList.add('over');
       lc.appendChild(tit);
-      el2.forEach(function (c) { rigaCat(c.nome, c.budget, c.speso); });
+      el2.forEach(function (c) { rigaCat(c.nome, c.budget, c.speso, gr[0] !== 'Variabile'); });
     });
     if (d.daCategorizzare > 0) { lc.appendChild(el('div', 'sotto-sez', 'Da sistemare')); rigaCat('Da categorizzare', 0, d.daCategorizzare); }
 

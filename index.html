@@ -31,15 +31,19 @@
     <div class="stato" id="stato" hidden><i data-lucide="cloud-off" class="ico" aria-hidden="true"></i><span id="stato-t"></span></div>
     <form id="modulo" novalidate>
       <div class="errore-carico" id="errore-carico" hidden><span id="errore-carico-t"></span><br><button type="button" id="btn-riprova">Riprova</button></div>
+      <div class="tipo" role="group" aria-label="Spesa o entrata">
+        <button type="button" class="tp" data-t="spesa" aria-pressed="true"><i data-lucide="shopping-cart" class="ico" aria-hidden="true"></i>Spesa</button>
+        <button type="button" class="tp" data-t="entrata" aria-pressed="false"><i data-lucide="wallet" class="ico" aria-hidden="true"></i>Entrata</button>
+      </div>
       <label class="importo" for="f-importo"><span aria-hidden="true">€</span>
         <input id="f-importo" class="num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importo in euro"></label>
 
       <label class="campo" for="f-desc"><i data-lucide="store" class="ico" aria-hidden="true"></i>
         <input id="f-desc" list="lista-sugg" autocomplete="off" maxlength="60" placeholder="Dove? (es. Emisfero)" aria-label="Descrizione della spesa"></label>
       <datalist id="lista-sugg"></datalist>
-      <div class="suggerita" id="suggerita" aria-live="polite"></div>
+      <div class="suggerita solo-spesa" id="suggerita" aria-live="polite"></div>
 
-      <div class="metodi" role="group" aria-label="Pagata con">
+      <div class="metodi solo-spesa" role="group" aria-label="Pagata con">
         <button type="button" class="met" data-m="ING principale"><i data-lucide="credit-card" class="ico" aria-hidden="true"></i><span class="n">Bancomat</span><span class="s">da controllare</span></button>
         <button type="button" class="met" data-m="Contanti"><i data-lucide="banknote" class="ico" aria-hidden="true"></i><span class="n">Contanti</span><span class="s">niente estratto</span></button>
         <button type="button" class="met" data-m="Carta di credito"><i data-lucide="calendar-clock" class="ico" aria-hidden="true"></i><span class="n">Carta credito</span><span class="s">mese prossimo</span></button>
@@ -51,10 +55,15 @@
         <label id="g-altra" for="f-data"><i data-lucide="calendar" class="ico" aria-hidden="true"></i><span id="g-altra-t">Altra data</span><input type="date" id="f-data"></label>
       </div>
 
-      <div class="titolo-sez">Categoria</div>
-      <div class="griglia" id="cat-var"></div>
+      <div class="titolo-sez solo-spesa">Categoria</div>
+      <div class="griglia solo-spesa" id="cat-var"></div>
       <div class="griglia" id="cat-altre" hidden></div>
-      <button type="button" class="altre" id="btn-altre"><i data-lucide="chevron-down" class="ico" aria-hidden="true"></i><span id="btn-altre-t">Spese fisse e utenze</span></button>
+      <div id="blocco-entrata" hidden>
+        <div class="titolo-sez">Che entrata è?</div>
+        <div class="griglia" id="voci-ent"></div>
+        <p class="nota-ent">Registrala quando i soldi arrivano davvero: fino ad allora il file usa la stima. L’estratto conto servirà solo a controllare.</p>
+      </div>
+      <button type="button" class="altre solo-spesa" id="btn-altre"><i data-lucide="chevron-down" class="ico" aria-hidden="true"></i><span id="btn-altre-t">Spese fisse e utenze</span></button>
 
       <div class="errore" id="errore" role="alert"></div>
       <button type="submit" class="salva" id="btn-salva"><i data-lucide="check" class="ico" aria-hidden="true"></i><span id="btn-salva-t">Salva</span></button>
@@ -72,7 +81,7 @@
       <div class="hero-row">
         <svg class="anello" viewBox="0 0 120 120" aria-hidden="true"><circle class="fondo" cx="60" cy="60" r="52"></circle><circle class="valore" id="anello-v" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle></svg>
         <div>
-          <div class="et"><i data-lucide="wallet" class="ico" aria-hidden="true"></i>Ti restano</div>
+          <div class="et"><i data-lucide="wallet" class="ico" aria-hidden="true"></i><span id="hero-et">Ti restano</span></div>
           <div class="grande num" id="resta">–</div>
           <div class="sotto num"><span id="spesi"></span><span id="giorni"></span></div>
         </div>
@@ -83,6 +92,10 @@
     <div id="controlli"></div>
     <div class="impegno num" id="impegno" hidden><i data-lucide="calendar-clock" class="ico" aria-hidden="true"></i><span id="impegno-t"></span></div>
     <div class="sicurezza" id="sicurezza" hidden><i data-lucide="shield-alert" class="ico" aria-hidden="true"></i><span id="sicurezza-t"></span></div>
+    <div id="sez-entrate" hidden>
+      <div class="titolo-sez">Entrate del mese</div>
+      <div class="scheda" id="lista-ent"></div>
+    </div>
     <div class="titolo-sez">Categorie</div>
     <div class="scheda" id="lista-cat"></div>
     <button type="button" class="disattiva" id="btn-disattiva"><i data-lucide="log-out" class="ico" aria-hidden="true"></i>Disattiva l’app su questo telefono</button>
